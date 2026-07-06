@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>섯다 정산</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0b2b22;
+    --panel: #10352a;
+    --panel-2: #123a2e;
+    --line: #1f5443;
+    --gold: #e3b23c;
+    --gold-dim: #a9863a;
+    --red: #c1473f;
+    --teal: #35b98d;
+    --ink: #f4efe1;
+    --ink-dim: #b9c9c0;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, #123f30 0%, transparent 45%),
+      radial-gradient(circle at 90% 100%, #0f3327 0%, transparent 50%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Noto Sans KR', sans-serif;
+    min-height:100vh;
+    padding:32px 16px 80px;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+
+  /* Header */
+  header{
+    text-align:center;
+    margin-bottom:36px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:'Roboto Mono', monospace;
+    font-size:11px;
+    letter-spacing:.35em;
+    color:var(--gold-dim);
+    text-transform:uppercase;
+  }
+  h1{
+    font-family:'Noto Serif KR', serif;
+    font-weight:900;
+    font-size:38px;
+    margin:6px 0 10px;
+    color:var(--gold);
+    letter-spacing:-.01em;
+  }
+  .sub{color:var(--ink-dim);font-size:13.5px;}
+  .card-dots{
+    display:flex;justify-content:center;gap:6px;margin-top:14px;
+  }
+  .card-dots span{
+    width:6px;height:6px;border-radius:50%;background:var(--gold-dim);
+    opacity:.6;
+  }
+  .card-dots span:nth-child(2){background:var(--red);opacity:.85;}
+  .card-dots span:nth-child(4){background:var(--teal);opacity:.85;}
+
+  section{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 22px 24px;
+    margin-bottom:18px;
+    box-shadow: 0 10px 30px -18px rgba(0,0,0,.6);
+  }
+  h2{
+    font-family:'Noto Serif KR', serif;
+    font-size:16px;
+    font-weight:700;
+    margin:0 0 14px;
+    color:var(--ink);
+    display:flex;align-items:center;gap:8px;
+  }
+  h2 .num{
+    font-family:'Roboto Mono',monospace;
+    font-size:11px;
+    color:var(--bg);
+    background:var(--gold);
+    width:20px;height:20px;
+    border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-weight:700;
+  }
+
+  /* Players */
+  .player-row{display:flex;gap:8px;margin-bottom:12px;}
+  input[type=text], input[type=number], select{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--ink);
+    border-radius:8px;
+    padding:10px 12px;
+    font-size:14px;
+    font-family:'Noto Sans KR',sans-serif;
+    outline:none;
+    transition:border-color .15s;
+  }
+  input[type=text]:focus, input[type=number]:focus, select:focus{
+    border-color:var(--gold-dim);
+  }
+  input[type=text]{flex:1;}
+  button{
+    cursor:pointer;
+    border:none;
+    border-radius:8px;
+    font-family:'Noto Sans KR',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    padding:10px 16px;
+    transition:transform .1s, filter .15s;
+  }
+  button:active{transform:scale(.97);}
+  .btn-gold{background:var(--gold);color:#1a1200;}
+  .btn-gold:hover{filter:brightness(1.08);}
+  .btn-ghost{background:transparent;color:var(--ink-dim);border:1px solid var(--line);}
+  .btn-ghost:hover{color:var(--ink);border-color:var(--gold-dim);}
+  .btn-danger{background:transparent;color:var(--red);}
+  .btn-danger:hover{text-decoration:underline;}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    display:flex;align-items:center;gap:8px;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:6px 8px 6px 14px;
+    font-size:13.5px;
+  }
+  .chip button{
+    background:transparent;color:var(--ink-dim);
+    padding:2px 8px;font-size:14px;border-radius:999px;
+  }
+  .chip button:hover{color:var(--red);}
+  .empty{color:var(--ink-dim);font-size:13px;padding:8px 2px;}
+
+  /* Round form */
+  .field-label{
+    font-size:12px;color:var(--ink-dim);margin:0 0 6px;display:block;
+  }
+  .row{margin-bottom:14px;}
+  select{width:100%;}
+  .loss-grid{display:flex;flex-direction:column;gap:8px;}
+  .loss-item{
+    display:flex;align-items:center;gap:10px;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 10px;
+  }
+  .loss-item .name{flex:1;font-size:13.5px;}
+  .loss-item input{width:120px;text-align:right;font-family:'Roboto Mono',monospace;}
+  .pot-preview{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'Roboto Mono',monospace;
+    font-size:13px;color:var(--gold);
+    padding:10px 12px;background:rgba(227,178,60,.08);
+    border-radius:8px;margin:12px 0;border:1px dashed var(--gold-dim);
+  }
+
+  /* History */
+  .hist-item{
+    border-bottom:1px solid var(--line);
+    padding:12px 0;
+  }
+  .hist-item:last-child{border-bottom:none;}
+  .hist-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .hist-round{font-family:'Roboto Mono',monospace;font-size:11px;color:var(--ink-dim);}
+  .hist-winner{font-size:13.5px;}
+  .hist-winner b{color:var(--teal);}
+  .hist-deltas{display:flex;flex-wrap:wrap;gap:6px;font-family:'Roboto Mono',monospace;font-size:12.5px;}
+  .delta{padding:3px 8px;border-radius:6px;background:var(--panel-2);}
+  .delta.pos{color:var(--teal);}
+  .delta.neg{color:var(--red);}
+
+  /* Totals */
+  table{width:100%;border-collapse:collapse;}
+  th{
+    text-align:left;font-size:11px;color:var(--ink-dim);
+    font-weight:500;letter-spacing:.05em;text-transform:uppercase;
+    padding:0 8px 8px;
+  }
+  th:last-child, td:last-child{text-align:right;}
+  td{padding:10px 8px;font-size:14px;border-top:1px solid var(--line);}
+  td.amt{font-family:'Roboto Mono',monospace;font-weight:700;}
+  .pos{color:var(--teal);}
+  .neg{color:var(--red);}
+  .zero{color:var(--ink-dim);}
+
+  /* Settlement */
+  .settle-item{
+    display:flex;align-items:center;gap:10px;
+    padding:12px 14px;
+    background:var(--panel-2);
+    border-radius:10px;
+    margin-bottom:8px;
+    font-size:14px;
+  }
+  .settle-item .arrow{color:var(--gold-dim);}
+  .settle-item .amt{
+    margin-left:auto;font-family:'Roboto Mono',monospace;font-weight:700;color:var(--gold);
+  }
+  .settle-item b.from{color:var(--red);}
+  .settle-item b.to{color:var(--teal);}
+
+  footer{
+    text-align:center;color:var(--ink-dim);font-size:11.5px;margin-top:24px;
+    font-family:'Roboto Mono',monospace;
+  }
+
+  @media (max-width:480px){
+    h1{font-size:30px;}
+    section{padding:18px 16px 20px;}
+    .loss-item input{width:100px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">SEOTDA LEDGER</div>
+    <h1>섯다 정산</h1>
+    <div class="sub">라운드마다 승자와 잃은 금액만 입력하면, 마지막에 누가 누구한테 얼마 보내면 되는지 알려드려요.</div>
+    <div class="card-dots"><span></span><span></span><span></span><span></span><span></span></div>
+  </header>
+
+  <section>
+    <h2><span class="num">1</span>플레이어</h2>
+    <div class="player-row">
+      <input type="text" id="playerNameInput" placeholder="이름 입력 후 추가" maxlength="12">
+      <button class="btn-gold" onclick="addPlayer()">추가</button>
+    </div>
+    <div class="chips" id="playerChips"></div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span>라운드 추가</h2>
+    <div id="roundFormArea"></div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>라운드 기록</h2>
+    <div id="historyArea"></div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span>총 정산 (누적 손익)</h2>
+    <div id="totalsArea"></div>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span>송금 정산</h2>
+    <div id="settleArea"></div>
+  </section>
+
+  <footer>새로고침하면 기록이 초기화됩니다 · 세션 내에서만 저장돼요</footer>
+</div>
+
+<script>
+let players = [];   // {id, name}
+let rounds = [];    // {id, winnerId, losses: {playerId: amount}}
+let nextPlayerId = 1;
+let nextRoundId = 1;
+
+function addPlayer(){
+  const input = document.getElementById('playerNameInput');
+  const name = input.value.trim();
+  if(!name) return;
+  if(players.some(p => p.name === name)){
+    alert('이미 있는 이름이에요.');
+    return;
+  }
+  players.push({id: nextPlayerId++, name});
+  input.value = '';
+  renderAll();
+}
+
+function removePlayer(id){
+  players = players.filter(p => p.id !== id);
+  rounds = rounds.filter(r => r.winnerId !== id).map(r => {
+    delete r.losses[id];
+    return r;
+  });
+  renderAll();
+}
+
+function renderPlayers(){
+  const el = document.getElementById('playerChips');
+  if(players.length === 0){
+    el.innerHTML = '<div class="empty">아직 등록된 플레이어가 없어요.</div>';
+    return;
+  }
+  el.innerHTML = players.map(p => `
+    <div class="chip">${escapeHtml(p.name)}<button onclick="removePlayer(${p.id})">✕</button></div>
+  `).join('');
+}
+
+function renderRoundForm(){
+  const el = document.getElementById('roundFormArea');
+  if(players.length < 2){
+    el.innerHTML = '<div class="empty">플레이어를 2명 이상 추가하면 라운드를 기록할 수 있어요.</div>';
+    return;
+  }
+  el.innerHTML = `
+    <div class="row">
+      <span class="field-label">이번 라운드 승자</span>
+      <select id="winnerSelect" onchange="renderLossInputs()">
+        ${players.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="row">
+      <span class="field-label">나머지 플레이어가 잃은 금액</span>
+      <div class="loss-grid" id="lossGrid"></div>
+    </div>
+    <div class="pot-preview" id="potPreview">판돈 합계: 0원</div>
+    <button class="btn-gold" onclick="addRound()" style="width:100%;">라운드 추가</button>
+  `;
+  renderLossInputs();
+}
+
+function renderLossInputs(){
+  const winnerId = Number(document.getElementById('winnerSelect').value);
+  const grid = document.getElementById('lossGrid');
+  const others = players.filter(p => p.id !== winnerId);
+  grid.innerHTML = others.map(p => `
+    <div class="loss-item">
+      <span class="name">${escapeHtml(p.name)}</span>
+      <input type="number" min="0" step="1" placeholder="0" data-pid="${p.id}" oninput="updatePotPreview()">
+      <span style="color:var(--ink-dim);font-size:12.5px;">원</span>
+    </div>
+  `).join('');
+  updatePotPreview();
+}
+
+function updatePotPreview(){
+  const inputs = document.querySelectorAll('#lossGrid input');
+  let total = 0;
+  inputs.forEach(i => total += Number(i.value) || 0);
+  document.getElementById('potPreview').textContent = `판돈 합계: ${total.toLocaleString()}원`;
+}
+
+function addRound(){
+  const winnerId = Number(document.getElementById('winnerSelect').value);
+  const inputs = document.querySelectorAll('#lossGrid input');
+  const losses = {};
+  let total = 0;
+  inputs.forEach(i => {
+    const pid = Number(i.dataset.pid);
+    const val = Number(i.value) || 0;
+    if(val > 0) losses[pid] = val;
+    total += val;
+  });
+  if(total <= 0){
+    alert('최소 한 명 이상 잃은 금액을 입력해주세요.');
+    return;
+  }
+  rounds.push({id: nextRoundId++, winnerId, losses});
+  renderAll();
+}
+
+function deleteRound(id){
+  rounds = rounds.filter(r => r.id !== id);
+  renderAll();
+}
+
+function computeTotals(){
+  const totals = {};
+  players.forEach(p => totals[p.id] = 0);
+  rounds.forEach(r => {
+    let pot = 0;
+    Object.entries(r.losses).forEach(([pid, amt]) => {
+      totals[pid] = (totals[pid] || 0) - amt;
+      pot += amt;
+    });
+    totals[r.winnerId] = (totals[r.winnerId] || 0) + pot;
+  });
+  return totals;
+}
+
+function renderHistory(){
+  const el = document.getElementById('historyArea');
+  if(rounds.length === 0){
+    el.innerHTML = '<div class="empty">아직 기록된 라운드가 없어요.</div>';
+    return;
+  }
+  const nameOf = id => players.find(p => p.id === id)?.name || '(삭제됨)';
+  el.innerHTML = rounds.slice().reverse().map(r => {
+    const pot = Object.values(r.losses).reduce((a,b) => a+b, 0);
+    const deltas = Object.entries(r.losses).map(([pid, amt]) =>
+      `<span class="delta neg">${escapeHtml(nameOf(Number(pid)))} -${amt.toLocaleString()}</span>`
+    ).join('') + `<span class="delta pos">${escapeHtml(nameOf(r.winnerId))} +${pot.toLocaleString()}</span>`;
+    return `
+      <div class="hist-item">
+        <div class="hist-top">
+          <span class="hist-round">ROUND ${r.id}</span>
+          <button class="btn-danger" onclick="deleteRound(${r.id})">삭제</button>
+        </div>
+        <div class="hist-winner">승자 <b>${escapeHtml(nameOf(r.winnerId))}</b> · 판돈 ${pot.toLocaleString()}원</div>
+        <div class="hist-deltas">${deltas}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTotals(){
+  const el = document.getElementById('totalsArea');
+  if(players.length === 0){
+    el.innerHTML = '<div class="empty">플레이어를 추가하면 여기에 손익이 표시돼요.</div>';
+    return;
+  }
+  const totals = computeTotals();
+  const sorted = players.slice().sort((a,b) => totals[b.id] - totals[a.id]);
+  el.innerHTML = `
+    <table>
+      <thead><tr><th>플레이어</th><th>손익</th></tr></thead>
+      <tbody>
+        ${sorted.map(p => {
+          const v = totals[p.id];
+          const cls = v > 0 ? 'pos' : v < 0 ? 'neg' : 'zero';
+          const sign = v > 0 ? '+' : '';
+          return `<tr><td>${escapeHtml(p.name)}</td><td class="amt ${cls}">${sign}${v.toLocaleString()}원</td></tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderSettlement(){
+  const el = document.getElementById('settleArea');
+  if(players.length === 0 || rounds.length === 0){
+    el.innerHTML = '<div class="empty">라운드를 기록하면 송금 정산이 계산돼요.</div>';
+    return;
+  }
+  const totals = computeTotals();
+  const nameOf = id => players.find(p => p.id === id)?.name || '(삭제됨)';
+
+  const creditors = []; // {id, amt} 받을 사람
+  const debtors = [];   // {id, amt} 줘야 할 사람
+  players.forEach(p => {
+    const v = totals[p.id];
+    if(v > 0) creditors.push({id: p.id, amt: v});
+    else if(v < 0) debtors.push({id: p.id, amt: -v});
+  });
+
+  creditors.sort((a,b) => b.amt - a.amt);
+  debtors.sort((a,b) => b.amt - a.amt);
+
+  const transactions = [];
+  let ci = 0, di = 0;
+  while(ci < creditors.length && di < debtors.length){
+    const c = creditors[ci];
+    const d = debtors[di];
+    const amt = Math.min(c.amt, d.amt);
+    if(amt > 0){
+      transactions.push({from: d.id, to: c.id, amt});
+    }
+    c.amt -= amt;
+    d.amt -= amt;
+    if(c.amt === 0) ci++;
+    if(d.amt === 0) di++;
+  }
+
+  if(transactions.length === 0){
+    el.innerHTML = '<div class="empty">모두 본전이에요. 정산할 금액이 없어요.</div>';
+    return;
+  }
+
+  el.innerHTML = transactions.map(t => `
+    <div class="settle-item">
+      <b class="from">${escapeHtml(nameOf(t.from))}</b>
+      <span class="arrow">→</span>
+      <b class="to">${escapeHtml(nameOf(t.to))}</b>
+      <span class="amt">${t.amt.toLocaleString()}원</span>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function renderAll(){
+  renderPlayers();
+  renderRoundForm();
+  renderHistory();
+  renderTotals();
+  renderSettlement();
+}
+
+document.getElementById('playerNameInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter') addPlayer();
+});
+
+renderAll();
+</script>
+</body>
+</html>
